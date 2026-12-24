@@ -68,11 +68,18 @@ class Catcher {
 
     client.on("disconnected", (code, reason) => {
       if (client.stopped) return;
+      const text = String(reason || "")
+        .trim()
+        .replace(/\.+$/, "");
       sendLog(
         client.user?.username ?? null,
-        `Gateway disconnected (${code}): ${reason || "no reason"}.`,
+        `Gateway disconnected (${code}): ${text || "no reason"}.`,
         "warning"
       );
+    });
+    client.on("debug", (message) => {
+      if (client.stopped) return;
+      sendLog(client.user?.username ?? null, String(message), "debug");
     });
     client.on("error", (error) => {
       if (client.stopped) return;
