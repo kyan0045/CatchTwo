@@ -69,6 +69,16 @@ test("a complete config validates and only warns about placeholders", () => {
     "incense.IncenseChannel still holds a placeholder value",
     "hunting.HuntToken still holds a placeholder value",
   ]);
+
+  const ellipsis = copy();
+  ellipsis.incense.IncenseChannel = "...";
+  const ellipsisResult = validateConfig(ellipsis);
+  assert.deepEqual(ellipsisResult.errors, []);
+  assert.ok(
+    ellipsisResult.warnings.includes(
+      "incense.IncenseChannel still holds a placeholder value"
+    )
+  );
 });
 
 test("incense channels accept one ID or an array of IDs", () => {
@@ -214,19 +224,6 @@ test("valid but notable values warn instead of failing", () => {
   );
   assert.ok(
     warnings.some((warning) => warning.includes("non-snowflake value"))
-  );
-});
-
-test("placeholder values never count as configured", () => {
-  const config = copy();
-  config.incense.IncenseChannel = "...";
-  config.hunting.HuntToken = "HuntToken";
-
-  const { errors, warnings } = validateConfig(config);
-  assert.deepEqual(errors, []);
-  assert.equal(
-    warnings.filter((warning) => warning.includes("placeholder")).length,
-    2
   );
 });
 

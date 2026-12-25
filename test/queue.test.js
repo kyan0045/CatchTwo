@@ -549,18 +549,24 @@ test("high-priority catch wakes a sleeping queue waiting on spam spacing", async
     sent.push(body.content);
     return { id: `msg-${sent.length}` };
   };
+  const sleepSignals = [];
+  const originalSleep = rest.sleep.bind(rest);
+  rest.sleep = (ms, signal) => {
+    sleepSignals.push(signal);
+    return originalSleep(ms, signal);
+  };
   rest._lastSentAt = { 3: Date.now() };
 
   enqueueSpam(rest, "ch-1", { content: "spam message" }, { spacingMs: 5_000 });
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(sent.length, 0);
   assert.equal(rest._waitingItem?.priority, 3);
+  assert.equal(sleepSignals.length, 1);
 
-  const startedAt = Date.now();
   await rest.sendMessage("ch-1", { content: `<@${POKETWO_ID}> c pikachu` });
-  const elapsed = Date.now() - startedAt;
 
-  assert.ok(elapsed < 250, `Expected immediate wake, took ${elapsed}ms`);
+  assert.equal(sleepSignals[0].aborted, true);
+  assert.equal(sleepSignals[0].reason?.message, "QUEUE_WAKE");
   assert.equal(sent[0], `<@${POKETWO_ID}> c pikachu`);
   rest.destroy(stoppedError());
 });

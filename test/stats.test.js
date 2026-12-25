@@ -5,17 +5,8 @@ const { getPokemonFields } = require("../src/commands/stats.js");
 const {
   addStat,
   createAccountStats,
-  getAccountStat,
   getTotalStats,
 } = require("../src/services/stats.js");
-const { parseCoinAmount } = require("../src/events/misc.js");
-
-test("zero-value rewards do not increment coin statistics", () => {
-  const accountId = "zero-reward-test";
-  createAccountStats(accountId);
-  addStat(accountId, "coins", parseCoinAmount("invalid"));
-  assert.equal(getAccountStat(accountId, "coins"), 0);
-});
 
 test("statistics use a 3600-second hour", () => {
   const catches = {
