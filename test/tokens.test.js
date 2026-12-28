@@ -62,7 +62,12 @@ test("readTokens accepts an optional browser preset as a 3rd field", (t) => {
   );
 
   assert.deepEqual(readTokens(), [
-    { token: "token-one", guildId: "guild-one", browser: "edge", lineNumber: 1 },
+    {
+      token: "token-one",
+      guildId: "guild-one",
+      browser: "edge",
+      lineNumber: 1,
+    },
     {
       token: "token-two",
       guildId: "guild-two",
