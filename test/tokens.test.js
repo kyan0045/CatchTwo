@@ -58,7 +58,7 @@ test("readTokens reports the line with an unpaired token", (t) => {
 test("readTokens accepts an optional browser preset as a 3rd field", (t) => {
   useTokensFile(
     t,
-    "token-one guild-one edge\ntoken-two guild-two firefox\ntoken-three guild-three desktop\ntoken-four guild-four\n"
+    "token-one guild-one edge\ntoken-two guild-two firefox\ntoken-three guild-three desktop\ntoken-four guild-four opera\ntoken-five guild-five safari\ntoken-six guild-six android\ntoken-seven guild-seven\n"
   );
 
   assert.deepEqual(readTokens(), [
@@ -80,10 +80,28 @@ test("readTokens accepts an optional browser preset as a 3rd field", (t) => {
       browser: "desktop",
       lineNumber: 3,
     },
-    { token: "token-four", guildId: "guild-four", lineNumber: 4 },
+    {
+      token: "token-four",
+      guildId: "guild-four",
+      browser: "opera",
+      lineNumber: 4,
+    },
+    {
+      token: "token-five",
+      guildId: "guild-five",
+      browser: "safari",
+      lineNumber: 5,
+    },
+    {
+      token: "token-six",
+      guildId: "guild-six",
+      browser: "android",
+      lineNumber: 6,
+    },
+    { token: "token-seven", guildId: "guild-seven", lineNumber: 7 },
   ]);
 
-  useTokensFile(t, "token-one guild-one safari\n");
+  useTokensFile(t, "token-one guild-one invalid-browser\n");
   assert.throws(
     () => readTokens(),
     /tokens\.txt line 1 must contain token and guild ID pairs/

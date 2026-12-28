@@ -8,9 +8,17 @@ const VALID_BROWSERS = new Set([
   "brave",
   "edge",
   "firefox",
+  "opera",
+  "opera-gx",
+  "operagx",
+  "safari",
   "discord_desktop",
   "desktop",
   "discord-desktop",
+  "discord_android",
+  "android",
+  "discord-android",
+  "aliucord",
 ]);
 
 let catchers = [];
