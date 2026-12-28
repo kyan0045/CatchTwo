@@ -3,6 +3,16 @@ const { wait } = require("./system.js");
 
 const fs = require("node:fs");
 
+const VALID_BROWSERS = new Set([
+  "chrome",
+  "brave",
+  "edge",
+  "firefox",
+  "discord_desktop",
+  "desktop",
+  "discord-desktop",
+]);
+
 let catchers = [];
 
 // Parse tokens.txt (or TOKENS) into one { token, guildId, lineNumber } pair per account.
@@ -25,13 +35,25 @@ function readTokens() {
     );
   }
 
-  const lines = fromEnv ? [data] : data.split(/\r?\n/);
+  const lines = data.split(/\r?\n/);
   const tokens = [];
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index].trim();
     if (!line) continue;
 
     const parts = line.split(/\s+/).filter(Boolean);
+    const lineNumber = fromEnv ? null : index + 1;
+
+    if (parts.length === 3 && VALID_BROWSERS.has(parts[2].toLowerCase())) {
+      tokens.push({
+        token: parts[0].trim(),
+        guildId: parts[1].trim(),
+        browser: parts[2].toLowerCase(),
+        lineNumber,
+      });
+      continue;
+    }
+
     if (parts.length % 2 !== 0) {
       const where = fromEnv ? "tokens.txt" : `tokens.txt line ${index + 1}`;
       throw new Error(
@@ -46,7 +68,7 @@ function readTokens() {
         tokens.push({
           token,
           guildId,
-          lineNumber: fromEnv ? null : index + 1,
+          lineNumber,
         });
       }
     }
@@ -64,11 +86,12 @@ const LOGIN_START_DELAY_MS = 250;
 async function createCatchers() {
   const tokens = readTokens();
   await Promise.all(
-    tokens.map(async ({ token, guildId, lineNumber }, index) => {
+    tokens.map(async ({ token, guildId, browser, lineNumber }, index) => {
       if (index > 0) await wait(index * LOGIN_START_DELAY_MS);
       await createCatcher(token, guildId, {
         accountNumber: index + 1,
         lineNumber,
+        browser,
       });
     })
   );

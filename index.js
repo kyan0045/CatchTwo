@@ -105,6 +105,12 @@ async function main() {
   );
   console.log("");
 
+  sendLog(
+    null,
+    "Make sure each account's browser in tokens.txt (default: chrome) matches the browser/app where its token was copied, or Discord may invalidate the token.",
+    "warning"
+  );
+
   sendWebhook(null, {
     title: "Welcome to CatchTwo!",
     description:

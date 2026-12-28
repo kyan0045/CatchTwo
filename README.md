@@ -90,7 +90,9 @@ Looking for the stable release? Use the `main` branch and follow its [installati
 
 ## Configuration
 
-All settings live in `config.js`. `tokens.txt` holds one `token guildId` pair per account, separated by whitespace. Defaults are shown for reference; restart after editing.
+All settings live in `config.js`. `tokens.txt` holds one `token guildId [browser]` entry per account, separated by whitespace. Defaults are shown for reference; restart after editing.
+
+The optional `browser` column defaults to `chrome` and supports `chrome`, `brave`, `edge`, `firefox`, and `discord_desktop` (aliases: `desktop`, `discord-desktop`). Set it to the exact browser or app where you copied that token (for example `TOKEN GUILD_ID edge`) — mismatched browser names can cause Discord to reset your token. After getting it from your browser, do not click Log Out. This also resets your token.
 
 | Category            | Setting             | Type              | Default                          | Description                                                                                                          |
 | :------------------ | :------------------ | :---------------- | :------------------------------- | :------------------------------------------------------------------------------------------------------------------- |

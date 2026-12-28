@@ -309,8 +309,8 @@ function enqueueSpam(
 }
 
 class CatchTwoRestManager extends RestManager {
-  constructor(token, apiVersion = 9) {
-    super(token, apiVersion);
+  constructor(token, apiVersion = 9, options = {}) {
+    super(token, apiVersion, options);
     this._poketwoQueue = [];
     this._poketwoQueueProcessing = false;
     this._lastSentAt = {};

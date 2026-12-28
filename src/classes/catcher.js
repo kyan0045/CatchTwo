@@ -38,12 +38,13 @@ class Catcher {
   constructor(
     token,
     guildId,
-    { accountNumber = null, lineNumber = null } = {}
+    { accountNumber = null, lineNumber = null, browser = null } = {}
   ) {
     this.token = token;
     this.guildId = guildId;
     this.accountNumber = accountNumber;
     this.lineNumber = lineNumber;
+    this.browser = browser;
     this.stopped = false;
     this.loggingIn = false;
   }
@@ -53,6 +54,7 @@ class Catcher {
     const client = new Client({
       restClass: CatchTwoRestManager,
       maxReconnectAttempts: Infinity,
+      ...(this.browser ? { browser: this.browser } : {}),
     });
     client.catcher = this;
     client.stopped = false;
