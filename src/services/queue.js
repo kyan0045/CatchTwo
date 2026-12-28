@@ -286,11 +286,23 @@ function enqueueSpam(
     maxAttempts: 1,
     quietDrop: true,
     resolve: () => {},
-    reject: () => {},
+    reject: (error) => {
+      sendLog(
+        "queue",
+        `Spam send failed in channel ${channelId}: ${error?.message || error}`,
+        "debug"
+      );
+    },
   });
 
   if (queued && restManager instanceof CatchTwoRestManager) {
-    processPoketwoQueue(restManager).catch(() => {});
+    processPoketwoQueue(restManager).catch((error) => {
+      sendLog(
+        "queue",
+        `Queue processing failed: ${error?.message || error}`,
+        "debug"
+      );
+    });
   }
 
   return queued;
