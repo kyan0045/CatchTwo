@@ -12,7 +12,7 @@
   <a href="https://discord.gg/tXa2Hw5jHy"><img src="https://img.shields.io/discord/1133853334944632832?label=Discord&logo=discord&logoColor=white&style=for-the-badge" alt="Discord"></a>
   <a href="https://github.com/kyan0045/CatchTwo/stargazers"><img src="https://img.shields.io/github/stars/kyan0045/CatchTwo?style=for-the-badge&logo=github&color=blue" alt="Stars"></a>
   <a href="https://github.com/kyan0045/CatchTwo/releases"><img src="https://img.shields.io/github/v/release/kyan0045/CatchTwo?style=for-the-badge&logo=github" alt="Release"></a>
-  <a href="https://www.nodejs.org/"><img src="https://img.shields.io/badge/node.js-339933?style=for-the-badge&logo=Node.js&logoColor=white" alt="Node.js"></a>
+  <a href="https://nodejs.org/en/download"><img src="https://img.shields.io/badge/node.js-339933?style=for-the-badge&logo=Node.js&logoColor=white" alt="Node.js"></a>
 </p>
 
 <p align="center">
@@ -35,7 +35,8 @@
 
 CatchTwo catches Pokémon for you on Pokétwo. Run one or more accounts from a single instance. A bundled local image model catches most spawns without waiting for a hint.
 
-CatchTwo is a self-bot. Using it may violate Discord's or Pokétwo's terms of service, and accounts can be restricted. Use it at your own risk.
+> [!WARNING]
+> CatchTwo is a self-bot. Using it may violate Discord's or Pokétwo's terms of service, and accounts can be restricted. Use it at your own risk.
 
 ## Features
 
@@ -49,20 +50,20 @@ CatchTwo is a self-bot. Using it may violate Discord's or Pokétwo's terms of se
 
 ## Installation
 
-This README covers the 2.0 beta on the `dev` branch. Requires Node.js 22.13.0 or newer and Git. `npm install --omit=dev` installs the required runtime dependencies only. TensorFlow.js is bundled with the project already.
+This README covers the 2.0 beta on the `dev` branch. Requires [Node.js](https://nodejs.org/en/download) 22.13.0 or newer and [Git](https://git-scm.com/downloads). TensorFlow.js is bundled with the project already.
 
-Windows and Android guides:
+<details>
+<summary><strong>Windows</strong></summary>
 
-<p align="center">
-  <a href="https://youtu.be/Zfy2OQjAX3g">
-    <img src="https://img.shields.io/badge/Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows installation guide">
-  </a>
-  <a href="https://discord.gg/tXa2Hw5jHy">
-    <img src="https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android installation guide">
-  </a>
-</p>
+**Option 1: Launcher (`start.bat`)**
 
-Quick start on Linux, macOS or Windows (2.0 beta):
+1. Clone the `dev` branch with [Git](https://git-scm.com/downloads) (`git clone --branch dev https://github.com/kyan0045/CatchTwo.git`). Downloading the ZIP works too, but automatic updates require a Git clone.
+2. Fill in `config.js` and `tokens.txt`.
+3. Run `start.bat`. It installs portable Git and Node.js when missing, follows the `dev` beta branch, merges new config keys, installs dependencies, and restarts after a crash.
+
+**Option 2: Manual setup**
+
+With [Node.js](https://nodejs.org/en/download) 22.13.0+ and [Git](https://git-scm.com/downloads) installed:
 
 ```bash
 # 1. Clone the beta branch
@@ -80,9 +81,69 @@ npm install --omit=dev
 npm start
 ```
 
-Run `npm start` from the repository root. `tokens.txt` is read relative to the working directory.
+</details>
 
-On Windows, `start.bat` is a launcher that installs portable Git and Node when missing, follows the `dev` beta branch, merges new config keys and restarts after a crash.
+<details>
+<summary><strong>Linux and macOS</strong></summary>
+
+Requires [Node.js](https://nodejs.org/en/download) 22.13.0+ and [Git](https://git-scm.com/downloads).
+
+```bash
+# 1. Clone the beta branch
+git clone --branch dev https://github.com/kyan0045/CatchTwo.git
+
+# 2. Enter the directory
+cd CatchTwo
+
+# 3. Install dependencies
+npm install --omit=dev
+
+# 4. Fill in config.js and tokens.txt
+
+# 5. Start CatchTwo
+npm start
+```
+
+</details>
+
+<details>
+<summary><strong>Android (Termux)</strong></summary>
+
+1. Install Termux from [F-Droid](https://f-droid.org/packages/com.termux/) or [GitHub Releases](https://github.com/termux/termux-app/releases). Do not use the Google Play Store version, as it is outdated and unsupported.
+2. Update packages and install Git and Node.js:
+
+   ```bash
+   pkg update && pkg upgrade
+   pkg install git nodejs
+   ```
+
+   Verify `node -v` is `22.13.0` or newer.
+
+3. Clone the `dev` branch and install dependencies:
+
+   ```bash
+   git clone --branch dev https://github.com/kyan0045/CatchTwo.git
+   cd CatchTwo
+   npm install --omit=dev
+   ```
+
+4. Install the WebAssembly backend for `sharp` (required for local AI catching, because `sharp` does not ship prebuilt native binaries for Android):
+
+   ```bash
+   npm install --no-save @img/sharp-wasm32
+   ```
+
+   `--no-save` keeps `package.json` and `package-lock.json` unmodified. If you later run `npm run update` and `sharp` fails to load, re-run `npm install --no-save @img/sharp-wasm32`. If you do not want local AI catching, you can skip this step and set `AI: false` in `config.js` to use hint solving only.
+
+5. Edit `config.js` and `tokens.txt` (for example with `nano config.js` and `nano tokens.txt`). See [Configuration](#configuration) for token formatting and the `discord_android` browser preset.
+6. Start CatchTwo. Running `termux-wake-lock` and disabling Android battery optimization for Termux helps keep it running in the background:
+
+   ```bash
+   termux-wake-lock
+   npm start
+   ```
+
+</details>
 
 Use `npm run update` to update the current branch. It preserves `config.js` and `tokens.txt` and merges new config defaults. `npm run force-update` resets the current branch to its remote and also preserves both files.
 
@@ -92,7 +153,12 @@ Looking for the stable release? Use the `main` branch and follow its [installati
 
 All settings live in `config.js`. `tokens.txt` holds one `token guildId [browser]` entry per account, separated by whitespace. Defaults are shown for reference; restart after editing.
 
-The optional `browser` column defaults to `chrome` and supports `chrome`, `brave`, `edge`, `firefox`, `opera` (`opera-gx`, `operagx`), `safari`, `discord_desktop` (`desktop`, `discord-desktop`), and `discord_android` (`android`, `discord-android`, `aliucord`). Set it to the exact browser or app where you copied that token (for example `TOKEN GUILD_ID edge`) — mismatched browser names can cause Discord to reset your token. After getting it from your browser, do not click Log Out. This also resets your token.
+The optional `browser` column defaults to `chrome` and supports `chrome`, `brave`, `edge`, `firefox`, `opera` (`opera-gx`, `operagx`), `safari`, `discord_desktop` (`desktop`, `discord-desktop`), and `discord_android` (`android`, `discord-android`, `aliucord`). Set it to the exact browser or app where you copied that token (for example `TOKEN GUILD_ID edge`). Mismatched browser names can cause Discord to reset your token. After getting it from your browser, do not click Log Out. This also resets your token.
+
+```text
+YOUR_FIRST_TOKEN 123456789012345678
+YOUR_SECOND_TOKEN 123456789012345678 edge
+```
 
 | Category            | Setting             | Type              | Default                          | Description                                                                                                          |
 | :------------------ | :------------------ | :---------------- | :------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
@@ -119,10 +185,10 @@ The optional `browser` column defaults to `chrome` and supports `chrome`, `brave
 |                     | `BlacklistedGuilds` | `Array`           | `["716390832034414685", "..."]`  | Guild IDs where CatchTwo never catches.                                                                              |
 | **Hunting**         | `HuntPokemons`      | `Array`           | `["rayquaza", "solosis"]`        | Species the hunt account should catch.                                                                               |
 |                     | `HuntToken`         | `String`          | `"HuntToken"`                    | Hunt account token. Empty, `HuntToken` or `...` uses the main account.                                               |
-| **Captcha Solving** | `key`               | `String`          | `""`                             | CatchTwo captcha solver API key. Empty disables solving.                                                             |
+| **Captcha Solving** | `key`               | `String`          | `""`                             | Optional [CatchTwo captcha solver](https://catchtwo.mysellauth.com) API key. Empty disables solving.                 |
 | **Debug**           | `debug`             | `Boolean`         | `false`                          | Print extra diagnostic output.                                                                                       |
 
-When `captchaSolving.key` is set, CatchTwo sends your Discord token and user ID to `captchasolver.kyanbosman.com`.
+When `captchaSolving.key` is set, CatchTwo sends your Discord token and user ID to [captchasolver.kyanbosman.com](https://captchasolver.kyanbosman.com). No token or user ID data is retained.
 
 `logging.Ping` controls owner mentions independently from logging:
 
@@ -181,7 +247,7 @@ Contributions are welcome. New features and behavior changes need an issue or di
 - Read the [Contributing Guide](./CONTRIBUTING.md) before you start.
 - Writing code with an AI agent? Read [AGENTS.md](./AGENTS.md) and disclose the model in your pull request.
 - Report bugs, request features or ask anything else through the issue templates in [`.github/ISSUE_TEMPLATE/`](./.github/ISSUE_TEMPLATE/). Dependency updates are handled weekly by `.github/dependabot.yml`.
-- Run `npm test`, `npm run lint` and `npm run format:check` before opening a pull request.
+- Run `npm test`, `npm run lint`, `npm run typecheck` and `npm run format:check` before opening a pull request.
 
 ## Related
 
@@ -189,6 +255,7 @@ Contributions are welcome. New features and behavior changes need an issue or di
 
 Other projects:
 
+- **[CatchTwo Captcha Solver](https://catchtwo.mysellauth.com):** Optional paid API for automatic Pokétwo captcha solving.
 - **[Spammer](https://github.com/kyan0045/spammer):** A Discord spammer. Use it responsibly.
 - **[More projects](https://github.com/kyan0045?tab=repositories):** Tools and utilities from the same author.
 
