@@ -39,7 +39,7 @@
     "chalk": "^4.1.0",
     "discord-self-lite": "^0.4.4",
     "gradient-string": "^3.0.0",
-    "pokehint": "^1.4.26",
+    "pokehint": "^1.5.3",
     "sharp": "^0.35.4"
   },
   "devDependencies": {
