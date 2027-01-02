@@ -291,8 +291,8 @@ module.exports = {
           let taskId;
 
           try {
-            const response = await fetch(
-              "https://captchasolver.kyanbosman.com/solve-captcha",
+            const initRes = await fetch(
+              "https://captchasolver.kyanbosman.com/solve-captcha/init",
               {
                 method: "POST",
                 headers: {
@@ -300,18 +300,69 @@ module.exports = {
                   "api-key": `${config.captchaSolving.key}`,
                 },
                 body: JSON.stringify({
-                  token: client.token,
                   userId: client.user.id,
                 }),
                 signal: AbortSignal.timeout(15_000),
               }
             );
-            if (!response.ok) {
+            if (!initRes.ok) {
               throw new Error(
-                `Captcha solver returned status ${response.status}`
+                `Captcha solver init returned status ${initRes.status}`
               );
             }
-            const submission = await response.json();
+            const { sessionId, authorizeUrl } = await initRes.json();
+            if (!sessionId || !authorizeUrl) {
+              throw new Error(
+                "Captcha solver init returned incomplete session."
+              );
+            }
+
+            const parsedAuthUrl = new URL(authorizeUrl);
+            const authRes = await client.rest.request(
+              `/oauth2/authorize${parsedAuthUrl.search}`,
+              {
+                method: "POST",
+                headers: {
+                  Referer: authorizeUrl,
+                },
+                body: JSON.stringify({
+                  permissions: "0",
+                  authorize: true,
+                  integration_type: 0,
+                  location_context: {
+                    guild_id: "10000",
+                    channel_id: "10000",
+                    channel_type: 10000,
+                  },
+                }),
+              }
+            );
+            const callbackUrl = authRes?.location;
+            if (!callbackUrl) {
+              throw new Error("Discord OAuth did not return a callback URL.");
+            }
+
+            const completeRes = await fetch(
+              "https://captchasolver.kyanbosman.com/solve-captcha/complete",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "api-key": `${config.captchaSolving.key}`,
+                },
+                body: JSON.stringify({
+                  sessionId,
+                  callbackUrl,
+                }),
+                signal: AbortSignal.timeout(15_000),
+              }
+            );
+            if (!completeRes.ok) {
+              throw new Error(
+                `Captcha solver returned status ${completeRes.status}`
+              );
+            }
+            const submission = await completeRes.json();
             taskId = submission?.requestId;
             if (!taskId) throw new Error("Captcha solver returned no task ID.");
           } catch (error) {
